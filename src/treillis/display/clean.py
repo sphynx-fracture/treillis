@@ -332,7 +332,7 @@ def showlat(lattice, box: bool = True,
             ax.plot(lattice.nodes[lattice.fixed_nodes, 0],
                     lattice.nodes[lattice.fixed_nodes, 1],
                     'o', color=ARCHIPEL, 
-                    markersize=4* (lattice.L/lattice.sizedom.mean()*30))
+                    markersize= (lattice.L/lattice.sizedom.mean()*30))
         
         ax.set_xlim(left=min(lattice.nodes[:,0]) - eps,
                     right=max(lattice.nodes[:,0])  + eps)
@@ -360,7 +360,7 @@ def showlat(lattice, box: bool = True,
             axis=1))
         norm = mc.Normalize(vmin=0, vmax=1.5*lattice.sizedom[0])
         cmap = color_depth(color)
-        lines = Line3DCollection(segs, linewidths=wdt/2, 
+        lines = Line3DCollection(segs, linewidths=wdt/5, 
                                  colors = cmap(norm(D)), 
                                  rasterized=raster)
         
@@ -379,7 +379,7 @@ def showlat(lattice, box: bool = True,
                     lattice.nodes[lattice.fixed_nodes, 1],
                     lattice.nodes[lattice.fixed_nodes, 2],
                     'o', alpha=.3, color=ARCHIPEL, 
-                    markersize=4* (lattice.L/lattice.sizedom.mean()*30), 
+                    markersize= (lattice.L/lattice.sizedom.mean()*30), 
                     zorder=1000)
         
         

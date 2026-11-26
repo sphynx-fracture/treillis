@@ -451,7 +451,8 @@ def showlat(lattice, box = True, axis = True,
             Z = nodes[lattice.fixed_nodes, 2].\
                 reshape((len(lattice.fixed_nodes),1))
 
-        r = lattice.fixed_nodes.shape[0]/lattice.nodes.shape[0]/norm
+        r = lattice.fixed_nodes.shape[0]/lattice.nodes.shape[0]/norm/5\
+            * np.ones(X.shape[0])
 
         XYZ = np.concatenate((X,Y,Z), axis=1)
         lim = app.sphere(position=XYZ,

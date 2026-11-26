@@ -514,8 +514,8 @@ class Lattice:
         Dimension of the lattice. 
     sizedom : numpy.ndarray
         Dimensions of the Domain.
-    domain : Domain
-        Domain containing the lattice.
+    domain : str
+        type of Domain containing the lattice.
     L : float
         Average length of the elements.
     type : str
