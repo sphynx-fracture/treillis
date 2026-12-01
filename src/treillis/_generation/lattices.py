@@ -998,7 +998,7 @@ class Lattice:
                 mesh_start = call(length, starting)
                 print("Generating starting lattice")
                 starting = Lattice.initialize(
-                    domain.size, length, starting)
+                    np.array(domain.size)*1.2, length, starting)
                 starting = shake(starting, des)
                 starting = starting.nodes
                 if 'Vor' in mesh.type:

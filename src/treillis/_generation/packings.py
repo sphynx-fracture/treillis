@@ -62,7 +62,7 @@ def delete_dupl_nodes(nodes, elems, length):
 
     if len(L[L<=eps])>0:
         Del = np.unique(elems[L<=eps,1])
-        print('Deleting duplicates: ', Del)
+        print('Deleting', len(Del), 'out of', nodes.shape[0], 'nodes.')
         nodes = np.delete(nodes, Del.astype(int), axis=0)
     return nodes
 
@@ -345,11 +345,11 @@ def find_indices(nodes, elems, fixed, length):
     if elems.shape[0] < 10000:
         e1 = np.array([
             np.flatnonzero(np.sqrt(np.sum((nodes-e[0])**2, axis=1))
-                           < 1e-4 * length) 
+                           < 1e-4 * length).min() 
             for e in elems]).ravel()
         e2 = np.array([
             np.flatnonzero(np.sqrt(np.sum((nodes-e[1])**2, axis=1))
-                           < 1e-4 * length)
+                           < 1e-4 * length).min()
             for e in elems]).ravel()
         elems = np.stack((e1.ravel(), e2.ravel()), axis=-1)
     else:

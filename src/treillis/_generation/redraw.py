@@ -218,8 +218,8 @@ def generate_perlin_noise_3d(shape, res, tileable=(False, False, False)):
 
 def call_fun(func, fun_param, shape, dim):
     if func=='perlin':
-        rep = fun_param[:dim]
-        shape = rep*np.ceil(shape[:dim]/rep)
+        rep = fun_param[:dim].astype(int)
+        shape = np.astype(rep*np.ceil(shape[:dim]/rep), int)
         tile = (True,True,False)[:dim]
         
         if dim==3:
@@ -401,6 +401,9 @@ def mapping(lattice: Lattice, func: str|np.ndarray, fun_param = None,
 
     if isinstance(func, str):
         noise = call_fun(func, fun_param, shape, dim)
+        if func == 'perlin':
+            rep = fun_param[:dim].astype(int)
+            shape = np.astype(rep*np.ceil(shape[:dim]/rep), int)
     else: noise = func
 
     if where == 'elems':
@@ -419,7 +422,7 @@ def mapping(lattice: Lattice, func: str|np.ndarray, fun_param = None,
         
     xyz = xyz - np.repeat(size.astype(float).reshape(1,dim)/2, xyz.shape[0],
                      axis=0)
-    
+        
     xyz = xyz[:,:dim]
 
     data = noise.flatten()
