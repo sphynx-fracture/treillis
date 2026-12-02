@@ -288,7 +288,7 @@ def color_depth(color):
 #%%%% Basic visualization
 
 def showlat(lattice, box: bool = True, 
-            axis: bool = True, boundary = False, color = RED):
+            axis: bool = True, boundary = False, color = RED, alpha=1):
     """
     Show the lattice structure and some basic information.
 
@@ -304,6 +304,8 @@ def showlat(lattice, box: bool = True,
         Emphasize the ``fixed_nodes``. The default is False.
     color : optional
         Color of the lattice.
+    alpha : float, default 1
+        Transparency
 
     Returns
     -------
@@ -321,7 +323,8 @@ def showlat(lattice, box: bool = True,
 
         ax.plot(lattice.nodes[lattice.elems[:,:2].astype(int),0].T,
                 lattice.nodes[lattice.elems[:,:2].astype(int),1].T,
-                color = color, linewidth=wdt, rasterized=raster)
+                color = color, linewidth=wdt, rasterized=raster,
+                alpha=alpha)
         
         ax.set_xticks([])
         ax.set_yticks([])
@@ -362,14 +365,14 @@ def showlat(lattice, box: bool = True,
         cmap = color_depth(color)
         lines = Line3DCollection(segs, linewidths=wdt/5, 
                                  colors = cmap(norm(D)), 
-                                 rasterized=raster)
+                                 rasterized=raster, alpha=alpha)
         
         ax.add_collection(lines)
         
         ax.set_xticks([])
         ax.set_yticks([])
         ax.set_zticks([])
-        ax.set_aspect('equal', adjustable='box')
+        ax.set_aspect('equalxy', adjustable='box')
         ax.view_init(azim=-60, elev=35)
         ax.set_axis_off()
         eps = max(lattice.length)
@@ -580,7 +583,7 @@ def colorlat(lattice, values: np.ndarray, cmap: mc.Colormap = maparc,
     if len(lattice.sizedom)>1: 
         yplot = lattice.sizedom[1]/lattice.sizedom[0] * xplot
     else: yplot = xplot
-    
+    wdt = 1.5 * (lattice.L/lattice.sizedom.mean()*30)
     if not isinstance(label, (list, np.ndarray)): label = [label]
         
     # Dealing with the shape of the figure if there are several values to show
@@ -626,7 +629,7 @@ def colorlat(lattice, values: np.ndarray, cmap: mc.Colormap = maparc,
                 axis=1)
             
         if lattice.dim == 3:
-            lines = Line3DCollection(segs, linewidths=1.5* (lattice.L/lattice.sizedom.mean()*60), 
+            lines = Line3DCollection(segs, linewidths=wdt/5, 
                                      colors = cmap(norm(values[:,i])), 
                                      rasterized=raster)
             axe.set_zlim(bottom=min(lattice.nodes[:,2]) - eps/2,
@@ -635,7 +638,7 @@ def colorlat(lattice, values: np.ndarray, cmap: mc.Colormap = maparc,
             axe.set_zticks([])
             # axe.set_axis_off()
         else:
-            lines = LineCollection(segs, linewidths=1.5* (lattice.L/lattice.sizedom.mean()*60), 
+            lines = LineCollection(segs, linewidths=wdt, 
                                      colors = cmap(norm(values[:,i])), 
                                      rasterized=raster)
             # axe.spines[['top','bottom','left','right']].set_visible(False)
@@ -790,8 +793,8 @@ def scatter_lat(lattice, positions: np.ndarray, values: np.ndarray = None,
     fig : matplotlib figure
 
     """
-    col = mc.to_rgba(color, alpha=.2)
-    fig = showlat(lattice, box=False, color=col)
+    col = mc.to_rgba(color)
+    fig = showlat(lattice, box=False, color=col, alpha=.2)
     nocb = False
     if values is None:
         values = np.zeros(positions.shape[0])
@@ -804,7 +807,7 @@ def scatter_lat(lattice, positions: np.ndarray, values: np.ndarray = None,
     ax = fig.get_axes()[0]
     if lattice.dim==3:
         ax.scatter(positions[:,0], positions[:,1], positions[:,2],
-                   c=values, cmap=cmap, marker=marker)
+                   c=values, cmap=cmap, marker=marker, linewidth=2)
         ax.view_init(azim=-60, elev=35)
         ax.set_zticks([])
         if not nocb:
