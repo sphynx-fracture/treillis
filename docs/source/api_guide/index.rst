@@ -53,6 +53,7 @@ Modification of lattices
    cutbrick <modification.cutbrick>
    cutout <modification.cutout>
    cutsphere <modification.cutsphere>
+   isolate <modification.isolate>
    mapping <modification.mapping>
    shake <modification.shake>
    
