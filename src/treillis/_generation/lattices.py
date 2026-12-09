@@ -239,7 +239,8 @@ def Density(lattice):
                           nodes[elems[:,1].astype(int),0])**2 +\
                          (nodes[elems[:,0].astype(int),1] -\
                           nodes[elems[:,1].astype(int),1])**2) - D
-        volbeam =  np.sum(L_beam**2/ar)
+        volbeam =  np.sum(L_beam**2/ar
+                          + len(nodes) * 4/3 * np.pi * (D/2)**3)
     else:
         L_beam = np.sqrt((nodes[elems[:,0].astype(int),0] -\
                           nodes[elems[:,1].astype(int),0])**2 +\
@@ -250,17 +251,17 @@ def Density(lattice):
         
         if isinstance(lattice.beam_section, str):
             if lattice.beam_section == 'Square':
-                volbeam = np.sum(L_beam**3/ar**2)
-    
+                volbeam = np.sum(L_beam**3/ar**2
+                                 + len(nodes) * 4/3 * np.pi * (D/2)**3)
             elif lattice.beam_section == 'Circular':
-                volbeam  = np.sum(L_beam**3 * np.pi /(4*ar**2))
+                volbeam  = np.sum(L_beam**3 * np.pi /(4*ar**2)
+                                  + len(nodes) * 4/3 * np.pi * (D/2)**3)
         elif isinstance(lattice.beam_section, np.ndarray):
             volbeam = np.sum(L_beam * np.sum(lattice.beam_section)\
-                             * (L_beam/ar / lattice.beam_section.shape[0])**2)
+                             * (L_beam/ar / lattice.beam_section.shape[0])**2
+                             ++ len(nodes) * 4/3 * np.pi * (D/2)**3)
         else:
             raise ValueError('Beam section is not well defined.')
-
-    volbeam += len(nodes) * 4/3 * np.pi * (D/2)**3
 
     density = volbeam / voldomain
 
@@ -327,8 +328,8 @@ def Density2(lattice):
             linked=np.nonzero(i==elems[:,:2])
             if i not in fixed:
                 v += 0.5 * np.sum(length[linked[0]]
-                                  - node_section) * np.pi\
-                    * (0.5 * node_section) ** 2
+                                  - node_section[i]) * np.pi\
+                    * (0.5 * node_section[i]) ** 2
         return v
     
     @jit(parallel=True)
@@ -364,7 +365,7 @@ def Density2(lattice):
             pts = vor.regions[ind]
             Vvor = ConvexHull(vor.vertices[pts]).volume
             vol += Vvor
-            volume += Vvor * (lattice.node_section/lattice.L)**lattice.dim
+            volume += Vvor * (lattice.node_section[i]/lattice.L)**lattice.dim
 
     try:
         density = volume / vol
@@ -1315,8 +1316,8 @@ class Lattice:
         """Table indicating which node is implicated in which link with orientation, for tensorial calculation."""
         incid = np.zeros((len(self.nodes), len(self.elems)))
 
-        incid[self.elems[:,0],np.arange(len(self.elems))] = -1
-        incid[self.elems[:,1],np.arange(len(self.elems))] = 1
+        incid[self.elems[:,0].astype(int),np.arange(len(self.elems))] = -1
+        incid[self.elems[:,1].astype(int),np.arange(len(self.elems))] = 1
         return incid
 
     def del_elm(self, indx_elm):
