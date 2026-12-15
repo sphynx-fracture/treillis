@@ -2113,3 +2113,4 @@ def globstrain_beam_spring(dim, nodes, displ, elems, i):
                             * dX[:, 2] - dU[:, 2]) ** 2)
             
     return eps.reshape(1, dim, dim), Khi_2
+

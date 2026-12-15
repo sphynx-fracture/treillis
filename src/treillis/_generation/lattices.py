@@ -603,6 +603,8 @@ class Lattice:
         else:
             if isinstance(links, np.ndarray): self.elems = links
             else: self.elems = np.array(links)
+            
+        self.elems[:,:2] = np.sort(self.elems[:,:2], axis=1)
 
         # Calculate element length
         lenelem = np.sqrt(
@@ -1420,7 +1422,8 @@ class Lattice:
         self.nodes = nodes
         self.elems = elems
         self.aspect_ratio = ratio
-        self._fixed_nodes = fixed
+        if self.dim==3: self._fixed_nodes = fixed
+        else: self._fixed_nodes = None
         self._density = None
         if section is not None: self.beam_section = section
         

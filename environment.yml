@@ -3,6 +3,7 @@ channels:
 - conda-forge
 - nodefaults
 dependencies:
+- python ==3.14
 - matplotlib *
 - numba <0.66
 - numpy <2.5
@@ -15,7 +16,6 @@ dependencies:
 - pytables *
 - tqdm *
 - meshio *
-- python >=3.11
 - pip
 - dill
 - pip:

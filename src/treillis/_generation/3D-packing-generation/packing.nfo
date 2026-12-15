@@ -1,6 +1,6 @@
-N: 4518
- Dimensions: 16.900000 16.900000 16.900000
- Theoretical Porosity: 0.446468920055292
-Final Porosity: 0.373038547575544 (Tolerance: 1.000100)
-Total Simulation Time: 11.140000
-Total Iterations: 30
+N: 1760
+ Dimensions: 16.458000 16.458000 16.458000
+ Theoretical Porosity: 0.498089315317575
+Final Porosity: 0.383392267488081 (Tolerance: 1.000100)
+Total Simulation Time: 3.651000
+Total Iterations: 26
