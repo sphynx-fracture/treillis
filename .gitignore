@@ -122,3 +122,8 @@ build
 /src/treillis.egg-info
 */.spyproject/*
 */__pycache__/*
+/src/treillis/.spyproject
+/src/treillis/__pycache__
+/src/treillis/_generation/__pycache__
+/src/treillis/display/__pycache__
+/src/treillis/mechanics/__pycache__
