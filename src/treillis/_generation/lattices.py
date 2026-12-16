@@ -194,72 +194,45 @@ def Density(lattice):
 
     # calculation of volume of domain:
     if domain == 'ball' and dim == 2:
-        app_size = np.max(nodes, axis=None)-np.min(nodes,axis=None)
-        app_size/=2
+        app_size = np.ptp(nodes)/2
         voldomain = np.pi * app_size ** 2
 
     elif domain == 'ball' and dim == 3:
-        app_size = np.max(nodes, axis=None)-np.min(nodes,axis=None)
-        app_size/=2
+        app_size = np.ptp(nodes)/2
         voldomain = (4 / 3) * np.pi * app_size ** 3
 
-    elif domain == 'rectangle' and dim == 2:
-        voldomain = (np.max(nodes[:,0])-np.min(nodes[:,0])) *\
-            (np.max(nodes[:,1])-np.min(nodes[:,1]))
-
-    elif domain == 'rectangle' and dim == 3:
-        voldomain = (np.max(nodes[:,0])-np.min(nodes[:,0])) *\
-            (np.max(nodes[:,1])-np.min(nodes[:,1])) *\
-                (np.max(nodes[:,2])-np.min(nodes[:,2]))
+    elif domain == 'rectangle': 
+        voldomain = np.prod(np.ptp(nodes, axis=0))
 
     elif domain == 'wedge' and dim == 2:
-        large = (np.max(nodes[:,0])-np.min(nodes[:,0])) *\
-            (np.max(nodes[:,1])-np.min(nodes[:,1]))
-
+        large = np.prod(np.ptp(nodes, axis=0))
         small = sizedom[3]*sizedom[4]
-
         voldomain = large - small
 
     elif domain == 'wedge' and dim == 3:
-        large = (np.max(nodes[:,0])-np.min(nodes[:,0])) *\
-            (np.max(nodes[:,1])-np.min(nodes[:,1]))
-
-        small = sizedom[3]*sizedom[4]
-
-        voldomain = (large - small) *\
-            (np.max(nodes[:,2])-np.min(nodes[:,2]))
+        large = np.prod(np.ptp(nodes, axis=0))
+        small = sizedom[3]*sizedom[4] * np.ptp(nodes[:,2])
+        voldomain = large - small
 
     else:
         raise ValueError("Unknown domain shape, please implement it to calculate the density.")
 
-
     # calculation of total volume of matter in the beams but the nodes:
+    L_beam = lattice.length - D
     if dim==2:
-        L_beam = np.sqrt((nodes[elems[:,0].astype(int),0] -\
-                          nodes[elems[:,1].astype(int),0])**2 +\
-                         (nodes[elems[:,0].astype(int),1] -\
-                          nodes[elems[:,1].astype(int),1])**2) - D
-        volbeam =  np.sum(L_beam**2/ar
-                          + len(nodes) * 4/3 * np.pi * (D/2)**3)
+        volbeam =  np.sum(L_beam * lattice.L / ar + 4/3 * np.pi * (D/2)**3)
     else:
-        L_beam = np.sqrt((nodes[elems[:,0].astype(int),0] -\
-                          nodes[elems[:,1].astype(int),0])**2 +\
-                         (nodes[elems[:,0].astype(int),1] -\
-                          nodes[elems[:,1].astype(int),1])**2 +\
-                             (nodes[elems[:,0].astype(int),2] -\
-                              nodes[elems[:,1].astype(int),2])**2) - D
-        
         if isinstance(lattice.beam_section, str):
             if lattice.beam_section == 'Square':
-                volbeam = np.sum(L_beam**3/ar**2
-                                 + len(nodes) * 4/3 * np.pi * (D/2)**3)
+                volbeam = np.sum(L_beam * (lattice.L / ar)**2
+                                 + 4/3 * np.pi * (D/2)**3)
             elif lattice.beam_section == 'Circular':
-                volbeam  = np.sum(L_beam**3 * np.pi /(4*ar**2)
-                                  + len(nodes) * 4/3 * np.pi * (D/2)**3)
+                volbeam  = np.sum(L_beam * np.pi*(lattice.L / ar)**2/4
+                                  + 4/3 * np.pi * (D/2)**3)
         elif isinstance(lattice.beam_section, np.ndarray):
             volbeam = np.sum(L_beam * np.sum(lattice.beam_section)\
                              * (L_beam/ar / lattice.beam_section.shape[0])**2
-                             ++ len(nodes) * 4/3 * np.pi * (D/2)**3)
+                             + 4/3 * np.pi * (D/2)**3)
         else:
             raise ValueError('Beam section is not well defined.')
 
@@ -328,8 +301,8 @@ def Density2(lattice):
             linked=np.nonzero(i==elems[:,:2])
             if i not in fixed:
                 v += 0.5 * np.sum(length[linked[0]]
-                                  - node_section[i]) * np.pi\
-                    * (0.5 * node_section[i]) ** 2
+                                  - node_section) * np.pi\
+                    * (0.5 * node_section) ** 2
         return v
     
     @jit(parallel=True)
@@ -365,7 +338,7 @@ def Density2(lattice):
             pts = vor.regions[ind]
             Vvor = ConvexHull(vor.vertices[pts]).volume
             vol += Vvor
-            volume += Vvor * (lattice.node_section[i]/lattice.L)**lattice.dim
+            volume += Vvor * (lattice.node_section/lattice.L)**lattice.dim
 
     try:
         density = volume / vol
@@ -1106,6 +1079,66 @@ class Lattice:
             self._density = d
             return d
         else: return self._density
+
+    @property
+    def local_density(self):
+        vor = Voronoi(self.nodes)
+        fixed = self.fixed_nodes
+        
+        @jit(parallel=True)
+        def square(nodes, elems, fixed, node_section, dim, length):
+            v = np.zeros(nodes.shape[0])
+            for i in prange(nodes.shape[0]):
+                linked=np.nonzero(i==elems[:,:2])
+                if i not in fixed:
+                    v[i] = 0.5 * np.sum(length[linked[0]] - node_section)\
+                        * (node_section) ** (dim - 1)
+            return v
+        
+        # @jit(parallel=True)
+        def circ(nodes, elems, fixed, node_section, dim, length):
+            v = np.zeros(nodes.shape[0])
+            for i in prange(nodes.shape[0]):
+                linked=np.nonzero(i==elems[:,:2])
+                if i not in fixed:
+                    v[i] = 0.5 * np.sum(length[linked[0]] - node_section)\
+                        * np.pi * (0.5 * node_section) ** 2
+            return v
+        
+        @jit(parallel=True)
+        def other(nodes, elems, fixed, node_section, beam_section, dim, length):
+            v = np.zeros(nodes.shape[0])
+            for i in prange(nodes.shape[0]):
+                linked=np.nonzero(i==elems[:,:2])
+                if i not in fixed:
+                    v[i] =  .5 * np.sum((elems[linked[0], 2] - node_section)\
+                        * (node_section / beam_section[linked[0]].shape[0])**2\
+                            * np.sum(beam_section[linked[0]]))
+            return v
+        
+        if isinstance(self.beam_section, str):
+            if self.beam_section == 'Square' or self.dim == 2:
+                volume = square(self.nodes, self.elems, fixed,
+                                 self.node_section, self.dim, self.length)
+            elif self.beam_section == 'Circular':
+                volume = circ(self.nodes, self.elems, fixed,
+                                 self.node_section, self.dim, self.length)
+        elif isinstance(self.beam_section, np.ndarray):
+            volume = other(self.nodes, self.elems, fixed,
+                             self.node_section, self.beam_section, 
+                             self.dim, self.length)
+            
+        for i in range(self.nodes.shape[0]):
+            # volume of each Voronoi cell:
+            if i not in fixed:
+                ind = vor.point_region[i]
+                pts = vor.regions[ind]
+                Vvor = ConvexHull(vor.vertices[pts]).volume
+                volume[i] += (Vvor * (self.node_section/self.L)**self.dim)
+                volume[i] /= Vvor
+        volume = np.delete(volume, self.fixed_nodes)
+        return volume
+
 
     @property
     def fixed_nodes(self):
